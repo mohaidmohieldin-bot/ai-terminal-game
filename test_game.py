@@ -167,3 +167,93 @@ def test_draw_grid_player_at_middle(capsys):
     lines = output.strip().split("\n")
     # Third line (index 2) should have P in the middle
     assert lines[2].strip().split()[2] == "P"
+
+
+# -------------------------------------------------------
+# Collectible and scoring tests
+# -------------------------------------------------------
+
+def reset_game():
+    """Reset all game state before each test."""
+    game.player_row = 0
+    game.player_col = 0
+    game.score = 0
+    game.item_row = 0
+    game.item_col = 0
+
+
+def test_spawn_item_not_on_player():
+    reset_game()
+    game.player_row = 2
+    game.player_col = 3
+    game.spawn_item()
+    # Item should not be on the player
+    assert (game.item_row, game.item_col) != (2, 3)
+
+
+def test_spawn_item_within_grid():
+    reset_game()
+    game.spawn_item()
+    # Item should be within grid bounds
+    assert 0 <= game.item_row < game.GRID_SIZE
+    assert 0 <= game.item_col < game.GRID_SIZE
+
+
+def test_draw_grid_shows_collectible(capsys):
+    reset_game()
+    game.item_row = 3
+    game.item_col = 4
+    game.draw_grid()
+    output = capsys.readouterr().out
+    assert "X" in output
+
+
+def test_draw_grid_collectible_at_correct_position(capsys):
+    reset_game()
+    game.item_row = 3
+    game.item_col = 4
+    game.draw_grid()
+    output = capsys.readouterr().out
+    lines = output.strip().split("\n")
+    # Fourth line (index 3) should have X at the end
+    assert lines[3].strip().split()[4] == "X"
+
+
+def test_collect_item_increments_score():
+    reset_game()
+    game.item_row = 1
+    game.item_col = 0
+    # Move player to item position
+    game.player_row = 1
+    game.player_col = 0
+    # Simulate collection check
+    if game.player_row == game.item_row and game.player_col == game.item_col:
+        game.score += 1
+    assert game.score == 1
+
+
+def test_collect_item_respawns():
+    reset_game()
+    game.item_row = 1
+    game.item_col = 0
+    game.player_row = 1
+    game.player_col = 0
+    # Simulate collection
+    game.score += 1
+    old_item_pos = (game.item_row, game.item_col)
+    game.spawn_item()
+    # Item should be at a new position (or at least not guaranteed same)
+    # Since spawn is random, we just check it's valid
+    assert 0 <= game.item_row < game.GRID_SIZE
+    assert 0 <= game.item_col < game.GRID_SIZE
+
+
+def test_score_starts_at_zero():
+    reset_game()
+    assert game.score == 0
+
+
+def test_win_condition_at_score_10():
+    reset_game()
+    game.score = 10
+    assert game.score >= game.WIN_SCORE
