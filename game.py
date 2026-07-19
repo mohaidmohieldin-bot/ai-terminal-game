@@ -1,8 +1,8 @@
 """
-A basic text-based game on a 5x5 grid.
-Player starts at position (0, 0).
+Dragon Academy
+A text-based game on a 5x5 grid.
 Controls: W (up), A (left), S (down), D (right). Type 'quit' to exit.
-Collect 'X' items to score. Avoid 'O' hazards!
+Collect eggs to score. Avoid volcanoes!
 """
 
 import os
@@ -13,6 +13,15 @@ GRID_SIZE = 5
 
 # Win condition
 WIN_SCORE = 10
+
+# Theme
+GAME_NAME = "dragon academy"
+STORY_INTRO = "You are a novice dragon rider training in the volcanic highlands."
+PLAYER_EMOJI = "🤠"
+ITEM_EMOJI = "🥚"
+HAZARD_EMOJI = "🌋"
+WIN_MESSAGE = "you win mate"
+LOSE_MESSAGE = "you lose buddy"
 
 # Player starting position (row, col)
 player_row = 0
@@ -66,11 +75,11 @@ def draw_grid():
     for row in range(GRID_SIZE):
         for col in range(GRID_SIZE):
             if row == player_row and col == player_col:
-                print("P", end=" ")
+                print(PLAYER_EMOJI, end=" ")
             elif row == item_row and col == item_col:
-                print("X", end=" ")
+                print(ITEM_EMOJI, end=" ")
             elif row == hazard_row and col == hazard_col:
-                print("O", end=" ")
+                print(HAZARD_EMOJI, end=" ")
             else:
                 print(".", end=" ")
         print()  # Newline after each row
@@ -109,7 +118,7 @@ def play_game():
                 os.system("clear")
                 print(f"Score: {score}/{WIN_SCORE}")
                 draw_grid()
-                print("You win! Congratulations!")
+                print(WIN_MESSAGE)
                 return "win"
             spawn_item()
 
@@ -118,14 +127,15 @@ def play_game():
             os.system("clear")
             print(f"Score: {score}/{WIN_SCORE}")
             draw_grid()
-            print("Game Over!")
+            print(LOSE_MESSAGE)
             return "loss"
 
 
 def main():
     """Main game loop with play again support."""
-    print("Welcome to the Grid Game!")
-    print("You are 'P'. Collect 'X' items and avoid 'O' hazards!")
+    print(f"=== {GAME_NAME.upper()} ===\n")
+    print(f"{STORY_INTRO}\n")
+    print(f"You are {PLAYER_EMOJI}. Collect {ITEM_EMOJI} items and avoid {HAZARD_EMOJI} hazards!")
     print("Controls: W (up), A (left), S (down), D (right)")
     print("Type 'quit' to exit.\n")
     input("Press Enter to start...")

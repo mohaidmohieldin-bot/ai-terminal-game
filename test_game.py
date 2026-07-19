@@ -138,7 +138,7 @@ def test_draw_grid_contains_player(capsys):
     reset_player()
     game.draw_grid()
     output = capsys.readouterr().out
-    assert "P" in output
+    assert game.PLAYER_EMOJI in output
 
 
 def test_draw_grid_has_correct_size(capsys):
@@ -154,8 +154,8 @@ def test_draw_grid_player_at_start(capsys):
     game.draw_grid()
     output = capsys.readouterr().out
     lines = output.strip().split("\n")
-    # First line should start with "P"
-    assert lines[0].strip().startswith("P")
+    # First line should start with the player emoji
+    assert lines[0].strip().startswith(game.PLAYER_EMOJI)
 
 
 def test_draw_grid_player_at_middle(capsys):
@@ -165,8 +165,8 @@ def test_draw_grid_player_at_middle(capsys):
     game.draw_grid()
     output = capsys.readouterr().out
     lines = output.strip().split("\n")
-    # Third line (index 2) should have P in the middle
-    assert lines[2].strip().split()[2] == "P"
+    # Third line (index 2) should have the player emoji in the middle
+    assert lines[2].strip().split()[2] == game.PLAYER_EMOJI
 
 
 # -------------------------------------------------------
@@ -207,7 +207,7 @@ def test_draw_grid_shows_collectible(capsys):
     game.item_col = 4
     game.draw_grid()
     output = capsys.readouterr().out
-    assert "X" in output
+    assert game.ITEM_EMOJI in output
 
 
 def test_draw_grid_collectible_at_correct_position(capsys):
@@ -217,8 +217,8 @@ def test_draw_grid_collectible_at_correct_position(capsys):
     game.draw_grid()
     output = capsys.readouterr().out
     lines = output.strip().split("\n")
-    # Fourth line (index 3) should have X at the end
-    assert lines[3].strip().split()[4] == "X"
+    # Fourth line (index 3) should have the egg emoji at the end
+    assert lines[3].strip().split()[4] == game.ITEM_EMOJI
 
 
 def test_collect_item_increments_score():
@@ -300,7 +300,7 @@ def test_draw_grid_shows_hazard(capsys):
     game.hazard_col = 4
     game.draw_grid()
     output = capsys.readouterr().out
-    assert "O" in output
+    assert game.HAZARD_EMOJI in output
 
 
 def test_draw_grid_hazard_at_correct_position(capsys):
@@ -310,7 +310,7 @@ def test_draw_grid_hazard_at_correct_position(capsys):
     game.draw_grid()
     output = capsys.readouterr().out
     lines = output.strip().split("\n")
-    assert lines[3].strip().split()[4] == "O"
+    assert lines[3].strip().split()[4] == game.HAZARD_EMOJI
 
 
 def test_hazard_collision_triggers_game_over():
