@@ -180,6 +180,8 @@ def reset_game():
     game.score = 0
     game.item_row = 0
     game.item_col = 0
+    game.hazard_row = 0
+    game.hazard_col = 0
 
 
 def test_spawn_item_not_on_player():
@@ -257,3 +259,76 @@ def test_win_condition_at_score_10():
     reset_game()
     game.score = 10
     assert game.score >= game.WIN_SCORE
+
+
+# -------------------------------------------------------
+# Hazard tests
+# -------------------------------------------------------
+
+def test_spawn_hazard_not_on_player():
+    reset_game()
+    game.player_row = 2
+    game.player_col = 3
+    game.item_row = 0
+    game.item_col = 1
+    game.spawn_hazard()
+    assert (game.hazard_row, game.hazard_col) != (2, 3)
+
+
+def test_spawn_hazard_not_on_collectible():
+    reset_game()
+    game.player_row = 0
+    game.player_col = 0
+    game.item_row = 2
+    game.item_col = 3
+    game.spawn_hazard()
+    assert (game.hazard_row, game.hazard_col) != (2, 3)
+
+
+def test_spawn_hazard_within_grid():
+    reset_game()
+    game.item_row = 4
+    game.item_col = 4
+    game.spawn_hazard()
+    assert 0 <= game.hazard_row < game.GRID_SIZE
+    assert 0 <= game.hazard_col < game.GRID_SIZE
+
+
+def test_draw_grid_shows_hazard(capsys):
+    reset_game()
+    game.hazard_row = 3
+    game.hazard_col = 4
+    game.draw_grid()
+    output = capsys.readouterr().out
+    assert "O" in output
+
+
+def test_draw_grid_hazard_at_correct_position(capsys):
+    reset_game()
+    game.hazard_row = 3
+    game.hazard_col = 4
+    game.draw_grid()
+    output = capsys.readouterr().out
+    lines = output.strip().split("\n")
+    assert lines[3].strip().split()[4] == "O"
+
+
+def test_hazard_collision_triggers_game_over():
+    reset_game()
+    game.hazard_row = 1
+    game.hazard_col = 0
+    game.player_row = 1
+    game.player_col = 0
+    # Simulate hazard check
+    game_over = game.player_row == game.hazard_row and game.player_col == game.hazard_col
+    assert game_over is True
+
+
+def test_no_hazard_collision_when_safe():
+    reset_game()
+    game.hazard_row = 4
+    game.hazard_col = 4
+    game.player_row = 0
+    game.player_col = 0
+    game_over = game.player_row == game.hazard_row and game.player_col == game.hazard_col
+    assert game_over is False

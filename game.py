@@ -24,6 +24,10 @@ score = 0
 item_row = 0
 item_col = 0
 
+# Hazard position (row, col)
+hazard_row = 0
+hazard_col = 0
+
 
 def spawn_item():
     """Place the collectible at a random position not occupied by the player."""
@@ -35,14 +39,27 @@ def spawn_item():
             break
 
 
+def spawn_hazard():
+    """Place the hazard at a random position not occupied by the player or collectible."""
+    global hazard_row, hazard_col
+    while True:
+        hazard_row = random.randint(0, GRID_SIZE - 1)
+        hazard_col = random.randint(0, GRID_SIZE - 1)
+        if (hazard_row, hazard_col) != (player_row, player_col) and \
+           (hazard_row, hazard_col) != (item_row, item_col):
+            break
+
+
 def draw_grid():
-    """Draw the grid with the player and collectible marked."""
+    """Draw the grid with the player, collectible, and hazard marked."""
     for row in range(GRID_SIZE):
         for col in range(GRID_SIZE):
             if row == player_row and col == player_col:
                 print("P", end=" ")
             elif row == item_row and col == item_col:
                 print("X", end=" ")
+            elif row == hazard_row and col == hazard_col:
+                print("O", end=" ")
             else:
                 print(".", end=" ")
         print()  # Newline after each row
@@ -54,12 +71,13 @@ def main():
     global player_row, player_col, score
 
     print("Welcome to the Grid Game!")
-    print("You are 'P'. Collect the 'X' items!")
+    print("You are 'P'. Collect 'X' items and avoid 'O' hazards!")
     print("Controls: W (up), A (left), S (down), D (right)")
     print("Type 'quit' to exit.\n")
     input("Press Enter to start...")
 
     spawn_item()
+    spawn_hazard()
 
     while True:
         os.system("clear")
@@ -92,6 +110,14 @@ def main():
                 print("You win! Congratulations!")
                 break
             spawn_item()
+
+        # --- Hazard check ---
+        if player_row == hazard_row and player_col == hazard_col:
+            os.system("clear")
+            print(f"Score: {score}/{WIN_SCORE}")
+            draw_grid()
+            print("Game Over!")
+            break
 
 
 if __name__ == "__main__":
