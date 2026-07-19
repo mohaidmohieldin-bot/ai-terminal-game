@@ -332,3 +332,51 @@ def test_no_hazard_collision_when_safe():
     game.player_col = 0
     game_over = game.player_row == game.hazard_row and game.player_col == game.hazard_col
     assert game_over is False
+
+
+# -------------------------------------------------------
+# Reset and game loop tests
+# -------------------------------------------------------
+
+def test_reset_game_restores_player():
+    reset_game()
+    game.player_row = 3
+    game.player_col = 3
+    game.score = 5
+    game.reset_game()
+    assert game.player_row == 0
+    assert game.player_col == 0
+
+
+def test_reset_game_restores_score():
+    reset_game()
+    game.score = 7
+    game.reset_game()
+    assert game.score == 0
+
+
+def test_reset_game_spawns_new_item():
+    reset_game()
+    game.item_row = 3
+    game.item_col = 3
+    game.reset_game()
+    # Item should be a valid position
+    assert 0 <= game.item_row < game.GRID_SIZE
+    assert 0 <= game.item_col < game.GRID_SIZE
+
+
+def test_reset_game_spawns_new_hazard():
+    reset_game()
+    game.hazard_row = 3
+    game.hazard_col = 3
+    game.reset_game()
+    # Hazard should be a valid position
+    assert 0 <= game.hazard_row < game.GRID_SIZE
+    assert 0 <= game.hazard_col < game.GRID_SIZE
+
+
+def test_reset_game_items_dont_overlap():
+    reset_game()
+    game.reset_game()
+    # Item and hazard should not be on the same tile
+    assert (game.item_row, game.item_col) != (game.hazard_row, game.hazard_col)

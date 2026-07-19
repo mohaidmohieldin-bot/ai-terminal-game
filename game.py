@@ -2,6 +2,7 @@
 A basic text-based game on a 5x5 grid.
 Player starts at position (0, 0).
 Controls: W (up), A (left), S (down), D (right). Type 'quit' to exit.
+Collect 'X' items to score. Avoid 'O' hazards!
 """
 
 import os
@@ -27,6 +28,16 @@ item_col = 0
 # Hazard position (row, col)
 hazard_row = 0
 hazard_col = 0
+
+
+def reset_game():
+    """Reset all game state for a new game."""
+    global player_row, player_col, score, item_row, item_col, hazard_row, hazard_col
+    player_row = 0
+    player_col = 0
+    score = 0
+    spawn_item()
+    spawn_hazard()
 
 
 def spawn_item():
@@ -66,18 +77,10 @@ def draw_grid():
     print()  # Blank line after grid
 
 
-def main():
-    """Main game loop."""
-    global player_row, player_col, score
-
-    print("Welcome to the Grid Game!")
-    print("You are 'P'. Collect 'X' items and avoid 'O' hazards!")
-    print("Controls: W (up), A (left), S (down), D (right)")
-    print("Type 'quit' to exit.\n")
-    input("Press Enter to start...")
-
-    spawn_item()
-    spawn_hazard()
+def play_game():
+    """Run a single game. Returns 'win', 'loss', or 'quit'."""
+    global player_row, player_col, score, item_row, item_col, hazard_row, hazard_col
+    reset_game()
 
     while True:
         os.system("clear")
@@ -87,8 +90,7 @@ def main():
         command = input("Move: ").strip().lower()
 
         if command == "quit":
-            print("Thanks for playing!")
-            break
+            return "quit"
 
         # --- Movement logic ---
         if command == "w" and player_row > 0:
@@ -108,7 +110,7 @@ def main():
                 print(f"Score: {score}/{WIN_SCORE}")
                 draw_grid()
                 print("You win! Congratulations!")
-                break
+                return "win"
             spawn_item()
 
         # --- Hazard check ---
@@ -117,6 +119,33 @@ def main():
             print(f"Score: {score}/{WIN_SCORE}")
             draw_grid()
             print("Game Over!")
+            return "loss"
+
+
+def main():
+    """Main game loop with play again support."""
+    print("Welcome to the Grid Game!")
+    print("You are 'P'. Collect 'X' items and avoid 'O' hazards!")
+    print("Controls: W (up), A (left), S (down), D (right)")
+    print("Type 'quit' to exit.\n")
+    input("Press Enter to start...")
+
+    while True:
+        result = play_game()
+
+        if result == "quit":
+            print("Thanks for playing!")
+            break
+
+        # Prompt to play again
+        while True:
+            again = input("\nPlay again? (y/n): ").strip().lower()
+            if again in ("y", "n"):
+                break
+            print("Please enter 'y' or 'n'.")
+
+        if again == "n":
+            print("Thanks for playing!")
             break
 
 
